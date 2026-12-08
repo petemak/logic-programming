@@ -94,7 +94,16 @@
 ;; Each condition becomes a new, smaller goal, until every branch ends in a known fact or fails.
 ;;------------------------------------------------------------------
 
+(defn rules-concluding
+  "Return all rules whose 'conclusion' is same as the goal for example '[:has-skill :bosco :kitchen-hand]'
+   These are the only the only rules that could help prove it"
+  [rules goal]
+  (filter (fn [rule] (= goal (:conclusion rule))) rules))
 
+
+;;------------------------------------------------------------------
+;; REPL tests
+;;------------------------------------------------------------------
 
 (comment
   (filter even? (range 10))
@@ -239,4 +248,22 @@
   (= round-3 (forward-chain rules facts))
   ;; => true
 
+
+
+  ;; All rules whose conclusion is exactly `goal`
+  (rules-concluding rules [:has-skill :bosco :kitchen-hand])
+  ;; => ({:name :cook-can-assist,
+  ;;      :conditions #{[:has-skill :bosco :cook]},
+  ;;      :conclusion [:has-skill :bosco :kitchen-hand]})
+
+  (map :name (rules-concluding rules [:has-skill :bosco :kitchen-hand]))
+  ;; => (:cook-can-assist)
+
+  (map :name (rules-concluding rules [:has-skill :bosco :cook]))
+  ;; => (:chef-can-cook)
+
+  ;Nothing if there is no rule that concludes an unknown rule
+  (map :name (rules-concluding rules [:availab :bosco :mon]))
+  ;; => ()
+  
   )
